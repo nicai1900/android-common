@@ -68,7 +68,12 @@ public class ImageUtils {
      * @return
      */
     public static Bitmap byteToBitmap(byte[] b) {
-        return (b == null || b.length == 0) ? null : BitmapFactory.decodeByteArray(b, 0, b.length);
+        if (b == null || b.length == 0) {
+            return null;
+        }
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inPreferredConfig = Bitmap.Config.RGB_565;
+        return BitmapFactory.decodeByteArray(b, 0, b.length, options);
     }
 
     /**
@@ -140,6 +145,8 @@ public class ImageUtils {
             URL url = new URL(imageUrl);
             HttpURLConnection con = (HttpURLConnection)url.openConnection();
             HttpUtils.setURLConnection(requestProperties, con);
+            con.setUseCaches(true);
+            con.setDoInput(true);
             if (readTimeOutMillis > 0) {
                 con.setReadTimeout(readTimeOutMillis);
             }
@@ -203,7 +210,9 @@ public class ImageUtils {
      */
     public static Bitmap getBitmapFromUrl(String imageUrl, int readTimeOut, Map<String, String> requestProperties) {
         InputStream stream = getInputStreamFromUrl(imageUrl, readTimeOut, requestProperties);
-        Bitmap b = BitmapFactory.decodeStream(stream);
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inPreferredConfig = Bitmap.Config.RGB_565;
+        Bitmap b = BitmapFactory.decodeStream(stream, null, options);
         closeInputStream(stream);
         return b;
     }

@@ -126,7 +126,9 @@ public class ImageCacheManager {
                     ImageView imageView = (ImageView)view;
 
                     // if oom please use BitmapFactory.decodeFile(imagePath, option)
-                    Bitmap bm = BitmapFactory.decodeFile(imagePath);
+                    BitmapFactory.Options options = new BitmapFactory.Options();
+                    options.inPreferredConfig = Bitmap.Config.RGB_565;
+                    Bitmap bm = BitmapFactory.decodeFile(imagePath, options);
                     if (bm != null) {
                         imageView.setImageBitmap(bm);
 
@@ -181,7 +183,9 @@ public class ImageCacheManager {
                     // BitmapFactory.Options option = new BitmapFactory.Options();
                     // option.inSampleSize = 2;
                     // b = BitmapFactory.decodeFile(key, option);
-                    return new CacheObject<Bitmap>(BitmapFactory.decodeFile(key));
+                    BitmapFactory.Options options = new BitmapFactory.Options();
+                    options.inPreferredConfig = Bitmap.Config.RGB_565;
+                    return new CacheObject<Bitmap>(BitmapFactory.decodeFile(key, options));
                 } else
                     return null;
 

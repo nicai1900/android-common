@@ -158,9 +158,12 @@ public class ImageCache extends ImageMemoryCache {
                         if (compressSize > 1) {
                             BitmapFactory.Options option = new BitmapFactory.Options();
                             option.inSampleSize = compressSize;
+                            option.inPreferredConfig = Bitmap.Config.RGB_565;
                             bm = BitmapFactory.decodeFile(imagePath, option);
                         } else {
-                            bm = BitmapFactory.decodeFile(imagePath);
+                            BitmapFactory.Options option = new BitmapFactory.Options();
+                            option.inPreferredConfig = Bitmap.Config.RGB_565;
+                            bm = BitmapFactory.decodeFile(imagePath, option);
                         }
                         return (bm == null ? null : new CacheObject<Bitmap>(bm));
                     } else {
