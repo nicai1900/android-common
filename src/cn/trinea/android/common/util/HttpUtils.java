@@ -1,6 +1,7 @@
 package cn.trinea.android.common.util;
 
 import java.io.BufferedReader;
+import java.io.InputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
@@ -10,6 +11,7 @@ import java.text.SimpleDateFormat;
 import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
+import java.util.zip.GZIPInputStream;
 
 import android.os.AsyncTask;
 import cn.trinea.android.common.constant.HttpConstants;
@@ -85,7 +87,11 @@ public class HttpUtils {
                 // default gzip encode
                 con = (HttpURLConnection)url.openConnection();
                 setURLConnection(request, con);
-                input = new BufferedReader(new InputStreamReader(con.getInputStream()));
+                con.setUseCaches(true);
+                con.setDoInput(true);
+                InputStream raw = con.getInputStream();
+                InputStream wrapped = "gzip".equalsIgnoreCase(con.getContentEncoding()) ? new GZIPInputStream(raw) : raw;
+                input = new BufferedReader(new InputStreamReader(wrapped));
                 StringBuilder sb = new StringBuilder();
                 String s;
                 while ((s = input.readLine()) != null) {
@@ -214,7 +220,11 @@ public class HttpUtils {
                 if (!StringUtils.isEmpty(paras)) {
                     con.getOutputStream().write(paras.getBytes());
                 }
-                input = new BufferedReader(new InputStreamReader(con.getInputStream()));
+                con.setUseCaches(true);
+                con.setDoInput(true);
+                InputStream raw = con.getInputStream();
+                InputStream wrapped = "gzip".equalsIgnoreCase(con.getContentEncoding()) ? new GZIPInputStream(raw) : raw;
+                input = new BufferedReader(new InputStreamReader(wrapped));
                 StringBuilder sb = new StringBuilder();
                 String s;
                 while ((s = input.readLine()) != null) {
@@ -441,14 +451,26 @@ public class HttpUtils {
      * @param urlConnection
      */
     public static void setURLConnection(Map<String, String> requestProperties, HttpURLConnection urlConnection) {
-        if (MapUtils.isEmpty(requestProperties) || urlConnection == null) {
+        if (urlConnection == null) {
             return;
         }
 
-        for (Map.Entry<String, String> entry : requestProperties.entrySet()) {
-            if (!StringUtils.isEmpty(entry.getKey())) {
-                urlConnection.setRequestProperty(entry.getKey(), entry.getValue());
+        if (!MapUtils.isEmpty(requestProperties)) {
+            for (Map.Entry<String, String> entry : requestProperties.entrySet()) {
+                if (!StringUtils.isEmpty(entry.getKey())) {
+                    urlConnection.setRequestProperty(entry.getKey(), entry.getValue());
+                }
             }
+        }
+
+        if (urlConnection.getRequestProperty("Accept-Encoding") == null) {
+            urlConnection.setRequestProperty("Accept-Encoding", "gzip");
+        }
+        if (urlConnection.getRequestProperty("Connection") == null) {
+            urlConnection.setRequestProperty("Connection", "Keep-Alive");
+        }
+        if (urlConnection.getRequestProperty("Accept-Charset") == null) {
+            urlConnection.setRequestProperty("Accept-Charset", "UTF-8");
         }
     }
 
